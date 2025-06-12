@@ -31,7 +31,20 @@ with st.sidebar:
         index=0
     )
     
-    auto_refresh = st.checkbox("Auto-refresh (30s)", value=False)
+    # Enhanced refresh options
+    refresh_mode = st.radio("Refresh Mode", ["Manual", "Auto-refresh"], index=0)
+    
+    if refresh_mode == "Auto-refresh":
+        refresh_interval = st.selectbox(
+            "Update Interval",
+            [5, 10, 30, 60, 300],
+            index=2,
+            format_func=lambda x: f"{x} seconds" if x < 60 else f"{x//60} minute{'s' if x//60 > 1 else ''}"
+        )
+        auto_refresh = True
+    else:
+        auto_refresh = False
+        refresh_interval = 30
     
     if st.button("🔄 Refresh Data"):
         st.rerun()
@@ -110,10 +123,10 @@ try:
 except Exception as e:
     st.error(f"❌ Error: {str(e)}")
 
-# Auto-refresh
+# Auto-refresh with custom interval
 if auto_refresh:
     import time
-    time.sleep(30)
+    time.sleep(refresh_interval)
     st.rerun()
 
 # Footer
